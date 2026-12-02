@@ -6,6 +6,10 @@ Inset is a tiny native floating YouTube player for macOS. It stays on top of ful
 
 Browser Picture-in-Picture windows disappear when you switch to another app's full-screen Space. Inset doesn't.
 
+## Why I built this
+
+I like having a talk, lecture or tutorial playing while I develop, and I work with my editor in full screen. Browser Picture-in-Picture vanishes the moment you switch to a full-screen Space, so the video was never where I needed it. The popular apps that solve this were paywalled, and the free ones I found were heavy Electron wrappers or long abandoned. I really wanted the capability, so I built a small native one that does exactly this, and made it free and open source.
+
 <p align="center">
   <img src="docs/screenshots/player.png" width="640" alt="The Inset player showing a video, with its hover bar: drag handle, S, M and L size buttons, opacity slider, link, ghost mode and close buttons">
   <br>
@@ -14,6 +18,7 @@ Browser Picture-in-Picture windows disappear when you switch to another app's fu
 
 ## Contents
 
+- [Why I built this](#why-i-built-this)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -52,7 +57,15 @@ Browser Picture-in-Picture windows disappear when you switch to another app's fu
 
 ## Installation
 
-### Option 1: Download the app
+### Option 1: Homebrew (recommended)
+
+```sh
+brew install --cask omanshuthapliyal/tap/inset
+```
+
+This installs `Inset.app` into `/Applications` and the `inset` command line tool, and clears the download quarantine so macOS lets the unnotarized app open. Update with `brew upgrade --cask inset`.
+
+### Option 2: Download the app
 
 1. Download `Inset-<version>.dmg` from the [latest release](https://github.com/omanshuthapliyal/inset/releases/latest).
 2. Open the DMG and drag **Inset** onto the **Applications** folder.
@@ -74,7 +87,7 @@ Browser Picture-in-Picture windows disappear when you switch to another app's fu
    sudo ln -sf /Applications/Inset.app/Contents/MacOS/Inset /usr/local/bin/inset
    ```
 
-### Option 2: Build from source
+### Option 3: Build from source
 
 You need the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not required.
 
@@ -91,7 +104,7 @@ cd inset
 | `./build.sh` | Build for this Mac, install, link the CLI |
 | `./build.sh --no-install` | Build only, into `./build` |
 | `./build.sh --universal` | Build for both Apple Silicon and Intel |
-| `scripts/package.sh` | Universal DMG and Homebrew cask in `./dist` |
+| `scripts/package.sh` | Universal DMG in `./dist` |
 
 ## Quick start
 
@@ -273,7 +286,7 @@ The menu bar icon shows the current video and offers play/pause, next, open in b
 | Setting | Default | Description |
 |---|---|---|
 | Resume Where I Left Off | On | Save and restore the position for each video |
-| Pause During Calls | On | Pause while another app uses the microphone or camera, resume afterwards |
+| Pause During Calls | On | When another app starts using the microphone or camera while a video plays, pause it and resume when the call ends. Videos you start during a call play normally. Siri and Dictation don't count as calls. |
 | Pause When Screen Locks | On | Pause on lock, resume on unlock (sleep always pauses) |
 | Dodge Cursor | Off | Player slides away from the pointer; hold Option to use it |
 | Global Hotkeys | On | Turn off if they clash with another app |
@@ -313,11 +326,11 @@ In the Shortcuts app, use the **Open URLs** action with an `inset://` link, or *
 
 **Status briefly says "paused" right after a video starts.** YouTube is probably showing an ad inside the player. Playback continues on its own.
 
-**macOS says the app can't be opened or is damaged.** The build isn't notarized. See step 3 of [Installation](#option-1-download-the-app).
+**macOS says the app can't be opened or is damaged.** The build isn't notarized. See step 3 of [Installation](#option-2-download-the-app).
 
 **A hotkey does nothing.** Inset has to be running for its hotkeys to work: check for the icon in the menu bar. Start it with `inset show` or from Spotlight, and turn on Settings > Open at Login to keep it available. If it is running, another app may already own that key combination. Turn Global Hotkeys off and on in Settings, or check Console for a message from Inset about hotkeys that could not be registered.
 
-**`inset: command not found`.** Link the CLI as in step 4 of [Installation](#option-1-download-the-app), then open a new terminal.
+**`inset: command not found`.** Link the CLI as in step 4 of [Installation](#option-2-download-the-app), then open a new terminal.
 
 **Open at Login doesn't stick.** Add Inset manually in System Settings > General > Login Items.
 
@@ -330,6 +343,15 @@ tail -f ~/Library/Logs/Inset-debug.log
 ```
 
 ## Uninstalling
+
+Installed with Homebrew:
+
+```sh
+brew uninstall --cask inset          # app and CLI
+brew uninstall --cask --zap inset    # also settings, resume positions and caches
+```
+
+Installed from the DMG or source:
 
 ```sh
 inset quit
@@ -355,7 +377,7 @@ rm -rf ~/Library/WebKit/com.omanshuthapliyal.inset ~/Library/Caches/com.omanshut
 scripts/package.sh
 ```
 
-This builds a universal app and writes `dist/Inset-<version>.dmg` and the Homebrew cask `dist/inset.rb`.
+This builds a universal app and writes `dist/Inset-<version>.dmg`.
 
 **Notarized builds** need an Apple Developer ID:
 
@@ -365,11 +387,21 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=inse
   GITHUB_REPO=omanshuthapliyal/inset scripts/package.sh
 ```
 
-**GitHub releases.** Bump `VERSION`, commit, and push a matching tag. The release workflow builds the DMG and attaches it to a new release:
+**Releasing a new version:**
 
-```sh
-git tag v1.1.0 && git push origin v1.1.0
-```
+1. Bump `VERSION`, commit, and push a matching tag. The release workflow builds the DMG and attaches it to a new GitHub release:
+
+   ```sh
+   git tag -a v1.2.0 -m "Inset 1.2.0" && git push origin main v1.2.0
+   ```
+
+   If the job never starts ("The job was not acquired by Runner"), rerun it from **Actions > release > Run workflow** with the tag, or upload `dist/Inset-<version>.dmg` from `scripts/package.sh` to the release by hand.
+
+2. Point the Homebrew tap at the published DMG. The script downloads it, writes the cask with its checksum, and commits to a checkout of [homebrew-tap](https://github.com/omanshuthapliyal/homebrew-tap) next to this repo:
+
+   ```sh
+   scripts/update-tap.sh --push
+   ```
 
 The bundle ID and app names are set once, at the top of `build.sh`.
 
@@ -388,7 +420,8 @@ Sources/NowPlaying.swift        Control Center and media keys
 Sources/Hotkeys.swift           Global hotkeys
 Sources/AutoPause.swift         Lock, sleep and call detection
 scripts/make-icon.swift         Renders the app icon
-scripts/package.sh              Universal DMG, optional notarization, Homebrew cask
+scripts/package.sh              Universal DMG, optional notarization
+scripts/update-tap.sh           Updates the Homebrew cask from a published release
 build.sh                        Build, sign, install; generates build/obj/BuildConfig.swift
 ```
 

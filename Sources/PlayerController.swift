@@ -353,6 +353,9 @@ final class PlayerController: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
             if status.state == 2 && wasState != 2 { saveResumePosition(force: true) }
             if status.state == 0 && wasState != 0 { handleEnded() }
             onStateChange?()
+        case "autoplayStalled":
+            dbg("autoplay stalled in state \((m["state"] as? NSNumber)?.intValue ?? 0); sending play")
+            if isShown { play() }
         case "error":
             let code = (m["code"] as? NSNumber)?.intValue ?? -1
             dbg("error \(code)")

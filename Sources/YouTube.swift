@@ -183,7 +183,17 @@ enum PlayerHTML {
           }
           window.onYouTubeIframeAPIReady = function () {
             player = new YT.Player('yt', { events: {
-              onReady: () => { ready = true; post({ type: 'ready' }); tick(); setInterval(tick, 1000); },
+              onReady: () => {
+                ready = true; post({ type: 'ready' }); tick(); setInterval(tick, 1000);
+                // WebKit sometimes refuses autoplay (seen while another app was in a call) and the video
+                // stays unstarted. A play call from page script is refused too, but one sent by the app
+                // counts as a user action, so ask the app to send it.
+                const kick = () => {
+                  const s = player.getPlayerState();
+                  if (s === -1 || s === 5) post({ type: 'autoplayStalled', state: s });
+                };
+                setTimeout(kick, 1500); setTimeout(kick, 4000);
+              },
               onStateChange: () => tick(),
               onPlaybackRateChange: () => tick(),
               onError: (e) => post({ type: 'error', code: e.data })

@@ -43,7 +43,3 @@ jobs:
           else
             gh release create "$TAG" dist/*.dmg --title "Inset $TAG" --generate-notes --verify-tag
           fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: homebrew-cask
-          path: dist/inset.rb

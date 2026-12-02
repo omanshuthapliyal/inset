@@ -149,6 +149,7 @@ extension AppDelegate {
             "size": [Int(player.panel.frame.width), Int(player.panel.frame.height)],
             "queue": player.queue.map { $0.watchURL().absoluteString },
             "callActive": autoPause.callActive,
+            "autoPaused": autoPause.pausedReason ?? NSNull(),
         ]
         if let e = player.lastError {
             d["state"] = "error"

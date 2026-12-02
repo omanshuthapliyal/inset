@@ -50,6 +50,12 @@ func printStatus(_ d: [String: Any]) {
     let q = d["queue"] as? [String] ?? []
     if !q.isEmpty { print("  queue: \(q.count) up next") }
     if d["ghost"] as? Bool == true { print("  ghost mode on") }
+    switch d["autoPaused"] as? String {
+    case "call": print("  paused automatically: another app is using the microphone or camera (Settings > Pause During Calls)")
+    case "lock": print("  paused automatically while the screen is locked")
+    case "sleep": print("  paused automatically for sleep")
+    default: break
+    }
 }
 
 // MARK: Argument parsing

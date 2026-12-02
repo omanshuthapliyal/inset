@@ -24,6 +24,10 @@ final class AutoPause {
         wnc.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
         wnc.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
 
+        // A call already in progress when Inset starts is not a call *starting*: record it without
+        // pausing, so a video you open during a call plays.
+        callActive = Self.callDetected()
+
         let t = Timer(timeInterval: 2, target: self, selector: #selector(pollCalls), userInfo: nil, repeats: true)
         RunLoop.main.add(t, forMode: .common)
         timer = t
@@ -35,7 +39,7 @@ final class AutoPause {
     @objc private func didWake() { end(.sleep) }
 
     @objc private func pollCalls() {
-        let inCall = Settings.pauseDuringCalls && (Self.microphoneInUseByOthers() || Self.cameraInUse())
+        let inCall = Self.callDetected()
         guard inCall != callActive else { return }
         callActive = inCall
         inCall ? begin(.call) : end(.call)
@@ -58,6 +62,28 @@ final class AutoPause {
     /// The user pressed play during a call: stop managing until conditions reset.
     func userTookOver() { pausedByUs = false }
 
+    /// Why playback is currently paused by Inset, if it is ("call", "lock", "sleep").
+    var pausedReason: String? {
+        guard pausedByUs, let r = [Reason.call, .lock, .sleep].first(where: active.contains) else { return nil }
+        return r.rawValue
+    }
+
+    private static func callDetected() -> Bool {
+        Settings.pauseDuringCalls && (microphoneInUseByOthers() || cameraInUse())
+    }
+
+    /// System services that listen to the microphone without a call (Siri, Dictation, voice control).
+    private static let ignoredAudioProcesses: Set<String> = [
+        "corespeechd", "assistantd", "localspeechrecognition", "com.apple.SpeechRecognitionCore.speechrecognitiond",
+        "DictationIM", "VoiceControl", "SiriNCService", "heard",
+    ]
+
+    private static func processName(_ pid: pid_t) -> String {
+        var buf = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        guard proc_pidpath(pid, &buf, UInt32(buf.count)) > 0 else { return "" }
+        return URL(fileURLWithPath: String(cString: buf)).lastPathComponent
+    }
+
     // MARK: Device probes
 
     static func microphoneInUseByOthers() -> Bool {
@@ -66,7 +92,7 @@ final class AutoPause {
             for obj in objectList(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyProcessObjectList) {
                 let pid: pid_t = prop(obj, kAudioProcessPropertyPID, pid_t(0))
                 let input: UInt32 = prop(obj, kAudioProcessPropertyIsRunningInput, UInt32(0))
-                if input != 0 && pid != me { return true }
+                if input != 0 && pid != me && !ignoredAudioProcesses.contains(processName(pid)) { return true }
             }
             return false
         }
