@@ -1,19 +1,35 @@
-# Push a tag like v1.1.0 to build a universal DMG and attach it to a GitHub Release.
+# Builds a universal DMG and attaches it to a GitHub Release.
+#
+# Runs when a tag like v1.1.2 is pushed, or by hand from the Actions tab
+# ("Run workflow"), which is useful to retry a release whose job never started.
 name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v1.1.2"
+        required: true
 permissions:
   contents: write
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    # macos-latest usually has the most hosted capacity.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
       - name: Check version matches tag
-        run: test "v$(tr -d '[:space:]' < VERSION)" = "${GITHUB_REF_NAME}"
+        run: test "v$(tr -d '[:space:]' < VERSION)" = "$TAG"
       - name: Build and package
         env:
           GITHUB_REPO: ${{ github.repository }}
@@ -22,8 +38,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg \
-            --title "Inset $GITHUB_REF_NAME" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.dmg --clobber
+          else
+            gh release create "$TAG" dist/*.dmg --title "Inset $TAG" --generate-notes --verify-tag
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: homebrew-cask
