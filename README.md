@@ -48,7 +48,7 @@ Browser Picture-in-Picture windows disappear when you switch to another app's fu
 
 ### Option 1: Download the app
 
-1. Download `Inset-<version>.dmg` from the [latest release](https://github.com/OWNER/inset/releases/latest).
+1. Download `Inset-<version>.dmg` from the [latest release](https://github.com/omanshuthapliyal/inset/releases/latest).
 2. Open the DMG and drag **Inset** onto the **Applications** folder.
 3. Launch Inset from Applications. It runs in the menu bar; there is no Dock icon.
 
@@ -73,7 +73,7 @@ Browser Picture-in-Picture windows disappear when you switch to another app's fu
 You need the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not required.
 
 ```sh
-git clone https://github.com/OWNER/inset.git
+git clone https://github.com/omanshuthapliyal/inset.git
 cd inset
 ./build.sh
 ```
@@ -351,7 +351,7 @@ This builds a universal app and writes `dist/Inset-<version>.dmg` and the Homebr
 ```sh
 xcrun notarytool store-credentials inset --apple-id you@example.com --team-id TEAMID
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=inset \
-  GITHUB_REPO=OWNER/inset scripts/package.sh
+  GITHUB_REPO=omanshuthapliyal/inset scripts/package.sh
 ```
 
 **GitHub releases.** Bump `VERSION`, commit, and push a matching tag. The release workflow builds the DMG and attaches it to a new release:
