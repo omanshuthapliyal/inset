@@ -6,6 +6,12 @@ Inset is a tiny native floating YouTube player for macOS. It stays on top of ful
 
 Browser Picture-in-Picture windows disappear when you switch to another app's full-screen Space. Inset doesn't.
 
+<p align="center">
+  <img src="docs/screenshots/player.png" width="640" alt="The Inset player showing a video, with its hover bar: drag handle, S, M and L size buttons, opacity slider, link, ghost mode and close buttons">
+  <br>
+  <sub>Hovering shows the controls bar; it fades out after 1.5 seconds. The window resizes from any edge and stays 16:9.</sub>
+</p>
+
 ## Contents
 
 - [Features](#features)
@@ -149,6 +155,10 @@ Move the mouse over the player to show the hover bar. It hides again after 1.5 s
 - **Remembered between launches:** window position, size and opacity.
 
 When a video can't be played (for example, its owner has disabled embedding), Inset shows the reason with buttons to open it on YouTube, skip to the next queued video, or dismiss. If something is queued, it skips automatically after a few seconds.
+
+<p align="center">
+  <img src="docs/screenshots/embed-blocked.png" width="480" alt="Inset explaining that the owner of a video does not allow it to be played outside YouTube, with Open on YouTube and Dismiss buttons">
+</p>
 
 ### Command line
 
@@ -387,3 +397,5 @@ build.sh                        Build, sign, install; generates build/obj/BuildC
 MIT. See [LICENSE](LICENSE).
 
 Inset is not affiliated with YouTube or Google.
+
+Screenshot: *Big Buck Bunny* (c) Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [peach.blender.org](https://peach.blender.org).

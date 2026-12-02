@@ -101,7 +101,7 @@ if getppid() != 1 && !foreground {
     }
 
     if IPC.otherInstanceRunning() {
-        guard let reply = IPC.send(command, commandArgs) else { fail("Inset did not respond") }
+        guard let reply = IPC.sendWhenReady(command, commandArgs) else { fail("Inset did not respond") }
         if reply["ok"] as? Bool != true { fail(reply["error"] as? String ?? "command failed") }
         if json {
             var out = reply

@@ -84,6 +84,16 @@ enum IPC {
         return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
     }
 
+    /// Waits until the app's listener answers a ping (it may still be starting up), then sends the
+    /// command exactly once. Pings are harmless to repeat; real commands such as `seek +30` are not.
+    static func sendWhenReady(_ cmd: String, _ args: [String], startupTimeout: TimeInterval = 8) -> [String: Any]? {
+        let deadline = Date().addingTimeInterval(startupTimeout)
+        while send("ping", [], timeout: 0.5)?["ok"] as? Bool != true {
+            if Date() > deadline { return nil }
+        }
+        return send(cmd, args)
+    }
+
     /// Sends a command to the running app and waits for its reply.
     static func send(_ cmd: String, _ args: [String], timeout: TimeInterval = 3) -> [String: Any]? {
         let waiter = ReplyWaiter()

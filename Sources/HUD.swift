@@ -260,7 +260,7 @@ final class ErrorOverlayView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        layer?.backgroundColor = NSColor(white: 0.05, alpha: 0.92).cgColor
+        layer?.backgroundColor = NSColor(white: 0.07, alpha: 1).cgColor
         appearance = NSAppearance(named: .darkAqua)
 
         label.alignment = .center
