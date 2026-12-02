@@ -618,8 +618,9 @@ final class PlayerController: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
             return false
         }
 
+        // Esc and Command+W hide (and pause) instead of quitting, so Inset and its hotkeys stay available.
         if e.keyCode == 53 && flags.isDisjoint(with: [.command, .option, .control, .shift]) {
-            NSApp.terminate(nil)
+            hide()
             return true
         }
         guard cmd, flags.isDisjoint(with: [.control, .option]) else { return false }
@@ -634,7 +635,8 @@ final class PlayerController: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
         case "-", "_": scale(by: 1 / 1.15)
         case "v": loadFromClipboard()
         case "l": showURLBar()
-        case "w", "q": NSApp.terminate(nil)
+        case "w": hide()
+        case "q": NSApp.terminate(nil)
         default: return false
         }
         return true
@@ -646,7 +648,7 @@ final class PlayerController: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
     func hudDidChangeOpacity(_ value: CGFloat) { setOpacity(value) }
     func hudDidRequestURL() { urlBarVisible ? hideURLBar() : showURLBar() }
     func hudDidRequestClickThrough() { setClickThrough(true) }
-    func hudDidRequestClose() { NSApp.terminate(nil) }
+    func hudDidRequestClose() { hide() }
 
     // MARK: WebKit delegates
 

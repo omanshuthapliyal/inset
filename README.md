@@ -140,7 +140,7 @@ Move the mouse over the player to show the hover bar. It hides again after 1.5 s
 | Opacity slider | 20% to 100% |
 | Link button | Opens the URL field, prefilled from the clipboard if it holds a YouTube link |
 | Cursor button | Turns on ghost mode |
-| X | Quits Inset |
+| X | Hides the player and pauses. Inset keeps running in the menu bar, so hotkeys still work. |
 
 - **Resizing.** Drag any edge or corner, or the grip in the bottom-right corner. The window always keeps a 16:9 shape.
 - **Ghost mode.** Clicks pass straight through the player to the app underneath. Turn it off from the menu bar icon or with **Control+Option+Command+G**.
@@ -200,7 +200,7 @@ When a video ends, the next queued one starts automatically.
 |---|---|
 | `status` | What's playing, position, speed, volume, queue length |
 | `status --json` | The same as JSON, for scripts |
-| `quit` | Quit Inset |
+| `quit` | Quit Inset (the close button, Esc and Command+W only hide it) |
 | `--version`, `--help` | |
 
 Example `status --json` output:
@@ -251,7 +251,8 @@ The format is `inset://<command>?url=...` or `?value=...` (or `?to=...`). Add `&
 | Command+L | Enter a link |
 | Command+= / Command+- | Bigger / smaller (15%) |
 | Command+Up / Command+Down | Opacity +10% / -10% |
-| Command+W or Esc | Quit |
+| Command+W or Esc | Hide and pause (Control+Option+Command+H or `inset show` brings it back) |
+| Command+Q | Quit |
 
 **Media keys** (play/pause, next, previous) and the **Now Playing** controls in Control Center also work, including scrubbing.
 
@@ -304,7 +305,7 @@ In the Shortcuts app, use the **Open URLs** action with an `inset://` link, or *
 
 **macOS says the app can't be opened or is damaged.** The build isn't notarized. See step 3 of [Installation](#option-1-download-the-app).
 
-**A hotkey does nothing.** Another app may already own that key combination. Turn Global Hotkeys off and on in Settings, or check Console for a message from Inset about hotkeys that could not be registered.
+**A hotkey does nothing.** Inset has to be running for its hotkeys to work: check for the icon in the menu bar. Start it with `inset show` or from Spotlight, and turn on Settings > Open at Login to keep it available. If it is running, another app may already own that key combination. Turn Global Hotkeys off and on in Settings, or check Console for a message from Inset about hotkeys that could not be registered.
 
 **`inset: command not found`.** Link the CLI as in step 4 of [Installation](#option-1-download-the-app), then open a new terminal.
 

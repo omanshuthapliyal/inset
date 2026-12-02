@@ -124,7 +124,7 @@ final class HUDView: NSVisualEffectView {
 
         let url = iconButton("link", tip: "Load YouTube URL (Cmd+V pastes clipboard)", action: #selector(urlClicked))
         let ghost = iconButton("cursorarrow.rays", tip: "Ghost mode: clicks pass through. Turn off from the menu bar icon.", action: #selector(ghostClicked))
-        let close = iconButton("xmark", tip: "Close (Cmd+W / Esc)", action: #selector(closeClicked))
+        let close = iconButton("xmark", tip: "Hide and pause (Esc). Inset stays in the menu bar; Control+Option+Command+H brings it back.", action: #selector(closeClicked))
 
         let views: [NSView] = [handle, spacer] + sizeButtons + [opacityIcon, slider, url, ghost, close]
         let stack = NSStackView(views: views)
