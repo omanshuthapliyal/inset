@@ -61,10 +61,10 @@ I like having a talk, lecture or tutorial playing while I develop, and I work wi
 
 ```sh
 brew tap omanshuthapliyal/inset https://github.com/omanshuthapliyal/inset
-brew install --cask inset
+brew install --cask omanshuthapliyal/inset/inset
 ```
 
-The first command adds this repository as a Homebrew tap (it holds the cask in `Casks/`); you only run it once. The second installs `Inset.app` into `/Applications` and the `inset` command line tool, and clears the download quarantine so macOS lets the unnotarized app open. Update with `brew upgrade --cask inset`.
+The first command adds this repository as a Homebrew tap (it holds the cask in `Casks/`); you only run it once. Homebrew does not load casks from third-party taps until you trust them, and installing by the full name `omanshuthapliyal/inset/inset` trusts just this cask. The second command installs `Inset.app` into `/Applications` and the `inset` command line tool, and clears the download quarantine so macOS lets the unnotarized app open. Update with `brew upgrade --cask inset`.
 
 ### Option 2: Download the app
 
