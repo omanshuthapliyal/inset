@@ -1,13 +1,13 @@
 #!/bin/bash
-# Point the Homebrew tap at a published release.
+# Point the Homebrew cask (Casks/inset.rb in this repo, which doubles as the tap) at a published release.
 #
 #   scripts/update-tap.sh [version] [--push]
 #
 # Downloads the release DMG from GitHub (the checksum must match the file users
-# will download, which differs from a local build), writes Casks/inset.rb in the
-# tap checkout, checks it with `brew style`, and commits. --push also pushes.
+# will download, which differs from a local build), writes Casks/inset.rb,
+# checks it with `brew style`, and commits. --push also pushes.
 #
-# Env: TAP_DIR      tap checkout (default: ../homebrew-tap next to this repo)
+# Env: TAP_DIR      repo holding Casks/ (default: this repo)
 #      GITHUB_REPO  owner/repo of the app (default: omanshuthapliyal/inset)
 set -euo pipefail
 
@@ -24,7 +24,7 @@ for arg in "$@"; do
 done
 
 GITHUB_REPO="${GITHUB_REPO:-omanshuthapliyal/inset}"
-TAP_DIR="${TAP_DIR:-$ROOT/../homebrew-tap}"
+TAP_DIR="${TAP_DIR:-$ROOT}"
 APP_NAME="Inset"
 BUNDLE_ID="$(sed -n 's/^BUNDLE_ID="\([^"]*\)".*/\1/p' build.sh)"
 URL="https://github.com/$GITHUB_REPO/releases/download/v$VERSION/$APP_NAME-$VERSION.dmg"
@@ -81,7 +81,7 @@ CASK
 
 if command -v brew >/dev/null; then
   echo "==> brew style"
-  brew style "$TAP_DIR/Casks/inset.rb" || echo "    warning: brew style failed or is unavailable; check the cask with: brew audit --cask omanshuthapliyal/tap/inset"
+  brew style "$TAP_DIR/Casks/inset.rb" || echo "    warning: brew style failed or is unavailable; check the cask with: brew audit --cask omanshuthapliyal/inset/inset"
 fi
 
 cd "$TAP_DIR"
@@ -89,7 +89,7 @@ git add Casks/inset.rb
 if git diff --cached --quiet; then
   echo "==> Cask already at $VERSION, nothing to commit"
 else
-  git commit -q -m "inset $VERSION"
+  git commit -q -m "Homebrew cask: inset $VERSION"
   echo "==> Committed inset $VERSION in $TAP_DIR"
 fi
 if [[ $PUSH -eq 1 ]]; then

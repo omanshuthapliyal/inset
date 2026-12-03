@@ -60,10 +60,11 @@ I like having a talk, lecture or tutorial playing while I develop, and I work wi
 ### Option 1: Homebrew (recommended)
 
 ```sh
-brew install --cask omanshuthapliyal/tap/inset
+brew tap omanshuthapliyal/inset https://github.com/omanshuthapliyal/inset
+brew install --cask inset
 ```
 
-This installs `Inset.app` into `/Applications` and the `inset` command line tool, and clears the download quarantine so macOS lets the unnotarized app open. Update with `brew upgrade --cask inset`.
+The first command adds this repository as a Homebrew tap (it holds the cask in `Casks/`); you only run it once. The second installs `Inset.app` into `/Applications` and the `inset` command line tool, and clears the download quarantine so macOS lets the unnotarized app open. Update with `brew upgrade --cask inset`.
 
 ### Option 2: Download the app
 
@@ -349,6 +350,7 @@ Installed with Homebrew:
 ```sh
 brew uninstall --cask inset          # app and CLI
 brew uninstall --cask --zap inset    # also settings, resume positions and caches
+brew untap omanshuthapliyal/inset    # optional: remove the tap
 ```
 
 Installed from the DMG or source:
@@ -397,7 +399,7 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=inse
 
    If the job never starts ("The job was not acquired by Runner"), rerun it from **Actions > release > Run workflow** with the tag, or upload `dist/Inset-<version>.dmg` from `scripts/package.sh` to the release by hand.
 
-2. Point the Homebrew tap at the published DMG. The script downloads it, writes the cask with its checksum, and commits to a checkout of [homebrew-tap](https://github.com/omanshuthapliyal/homebrew-tap) next to this repo:
+2. Point the Homebrew cask at the published DMG. The script downloads it, writes `Casks/inset.rb` with its checksum, and commits:
 
    ```sh
    scripts/update-tap.sh --push
@@ -422,6 +424,7 @@ Sources/AutoPause.swift         Lock, sleep and call detection
 scripts/make-icon.swift         Renders the app icon
 scripts/package.sh              Universal DMG, optional notarization
 scripts/update-tap.sh           Updates the Homebrew cask from a published release
+Casks/inset.rb                  Homebrew cask (this repo is also the Homebrew tap)
 build.sh                        Build, sign, install; generates build/obj/BuildConfig.swift
 ```
 
